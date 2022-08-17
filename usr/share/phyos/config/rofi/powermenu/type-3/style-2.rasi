@@ -14,8 +14,6 @@ configuration {
     drun-display-format:            "{name}";
     disable-history:                false;
 	sidebar-mode: 					false;
-	kb-row-left: "h";
-	kb-row-right: "l";
 }
 
 
