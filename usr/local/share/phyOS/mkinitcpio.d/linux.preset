@@ -1,14 +1,11 @@
 # mkinitcpio preset file for the 'linux' package on archiso
 
-PRESETS=('default' 'fallback')
+PRESETS=('default' 'safegraphics')
 
 ALL_kver='/boot/vmlinuz-linux'
-ALL_config='/etc/mkinitcpio-nokms.conf'
-
-default_config="/etc/mkinitcpio-nokms.conf"
+ALL_config='/usr/local/share/phyOS/mkinitcpio.d/mkinitcpio.conf'
 default_image="/boot/initramfs-linux.img"
-#default_options=""
 
 #fallback_config=""
-fallback_image="/boot/initramfs-linux-fallback.img"
-fallback_options="-S autodetect"
+safegraphics_image="/boot/initramfs-linux-safegraphics.img"
+safegraphics_options="-S autodetect"
