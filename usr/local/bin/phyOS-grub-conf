@@ -1,7 +1,37 @@
 #!/bin/bash
+# Adjusts GRUB's Linux menu entry scripts for phyOS and regenerates grub.cfg.
+# The grub package overwrites /etc/grub.d on every update, so the pacman hook
+# phyos-grub-conf.hook runs this again after each grub or phyOS-sysconf update.
+#
+# - The menu entries print no "Loading Linux ..." or "Loading initial ramdisk ..."
+#   lines, and clear the screen before Linux starts, so the "Booting `phyOS'" line
+#   GRUB prints after the menu timeout does not stay on screen until Plymouth.
+# - "Arch Linux" becomes "phyOS" and "fallback" becomes "safegraphics", and the
+#   safegraphics entries do not get GRUB_CMDLINE_LINUX (no quiet splash).
 
 [[ -f "$HOME/.config/phyos/phyos.conf" ]] && source "$HOME/.config/phyos/phyos.conf"
 
-find /etc/grub.d/ -name '*linux*' | xargs sed -i '/message/d;/xmessage/d;/lmessage/d;s/Arch\ Linux/phyOS/g;s/fallback/safegraphics/g'
+# Drops the message assignments and the echo lines that print them, and puts a
+# clear in front of each linux command. Running it again changes nothing.
+quiet_entries() {
+	local f=$1 tmp
+	tmp=$(mktemp) || return 1
+	awk '
+	/^[ \t]*[xl]?message="/ { next }
+	/^[ \t]*echo[ \t]+\x27\$\(echo "\$[xl]?message" \| grub_quote\)\x27[ \t]*$/ { next }
+	/^[ \t]*linux[ \t]+\$\{rel_dirname\}/ && prev !~ /^[ \t]*clear[ \t]*$/ {
+		indent = $0
+		sub(/linux.*/, "", indent)
+		print indent "clear"
+	}
+	{ print; prev = $0 }
+	' "$f" >"$tmp" && cat "$tmp" >"$f"
+	rm -f "$tmp"
+}
+
+find /etc/grub.d/ -name '*linux*' -type f | while read -r f; do
+	quiet_entries "$f"
+	sed -i 's/Arch\ Linux/phyOS/g;s/fallback/safegraphics/g' "$f"
+done
 find /etc/grub.d/ -name '*linux*' | while read f; do grep -A1 -n "safegraphics" $f | tr -d '-' | tr -d ':' | grep CMDLINE | awk '{print $1}' | while read n; do sed -i "${n}s/\${GRUB_CMDLINE_LINUX}//" $f; done; done
 /usr/bin/grub-mkconfig -o /boot/grub/grub.cfg

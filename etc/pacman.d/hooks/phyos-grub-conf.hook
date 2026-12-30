@@ -1,0 +1,13 @@
+# The grub package replaces /etc/grub.d on every update, which brings back the
+# "Loading Linux ..." lines before the boot splash. Patch it again afterwards.
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = grub
+Target = phyOS-sysconf
+
+[Action]
+Description = Applying phyOS GRUB menu entry settings...
+When = PostTransaction
+Exec = /bin/sh -c "pacman -Qq grub >/dev/null 2>&1 && /usr/local/bin/phyOS-grub-conf"
