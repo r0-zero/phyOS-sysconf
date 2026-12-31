@@ -13,4 +13,5 @@ LC_NUMERIC=en_US.UTF-8
 LC_PAPER=en_US.UTF-8
 LC_TELEPHONE=en_US.UTF-8
 LC_TIME=en_US.UTF-8"
-sudo printf "$val" > /etc/locale.conf
+# the redirect runs as the calling user, so write through sudo tee
+printf '%s\n' "$val" | sudo tee /etc/locale.conf > /dev/null
